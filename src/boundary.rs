@@ -7,6 +7,7 @@
 //! 以 N390520E1162740 为中心，半径 10 公里的圆
 //! ```
 //!
+//! 坐标的半球标记支持前缀（`N243227E1181732`）和后缀（`243227N 1181732E`），经纬度顺序均可。
 //! 解析以带半球标记的坐标为锚点。紧挨着圆心关键词（`以…`、`…为圆心`、`圆心为…`、
 //! `centered on …`、`centre at …` 等）的坐标是圆心，它前后的描述文字按槽位识别，
 //! 各槽位的先后顺序任意：
@@ -137,13 +138,15 @@ impl Display for BoundaryWarning {
     }
 }
 
-/// 带半球标记的坐标，纬度在前或经度在前都可以。
-const COORD: &str = r#"(?:[NS]\s*\d[\d°º'′"″.:\s]*?[,，]?\s*[EW]\s*\d[\d°º'′"″.:]*(?:\s+\d[\d°º'′"″.:]*){0,2}|[EW]\s*\d[\d°º'′"″.:\s]*?[,，]?\s*[NS]\s*\d[\d°º'′"″.:]*(?:\s+\d[\d°º'′"″.:]*){0,2})"#;
+/// 半球标记位于轴值开头的坐标，经纬度顺序均可。
+const PREFIX_COORD: &str = r#"(?:[NS]\s*\d[\d°º'′"″.:\s]*?[,，]?\s*[EW]\s*\d[\d°º'′"″.:]*(?:\s+\d[\d°º'′"″.:]*){0,2}|[EW]\s*\d[\d°º'′"″.:\s]*?[,，]?\s*[NS]\s*\d[\d°º'′"″.:]*(?:\s+\d[\d°º'′"″.:]*){0,2})"#;
+/// 半球标记位于轴值末尾的坐标，经纬度顺序均可。
+const SUFFIX_COORD: &str = r#"(?:\d[\d°º'′"″.:\s]*?[NS]\s*[,，]?\s*\d[\d°º'′"″.:\s]*?[EW]|\d[\d°º'′"″.:\s]*?[EW]\s*[,，]?\s*\d[\d°º'′"″.:\s]*?[NS])"#;
 const UNIT: &str =
     r"(KILOMET(?:ER|RE)S?|KM|NAUTICAL\s+MILES?|NM|MET(?:ER|RE)S?|公里|千米|海里|米|M)(?:[^A-Z]|$)";
 
 lazy_static! {
-    static ref RE_COORD: Regex = Regex::new(COORD).unwrap();
+    static ref RE_COORD: Regex = Regex::new(&format!("(?:{PREFIX_COORD}|{SUFFIX_COORD})")).unwrap();
     static ref RE_NUMBERED_BREAK: Regex =
         Regex::new(r"(\d)[ \t]*\r?\n([ \t]*\d{1,3}\s*[.、)）]\s)").unwrap();
     static ref RE_NUMBERING: Regex = Regex::new(r"(^|\s)\d{1,3}\s*[.、)）](\s)").unwrap();
